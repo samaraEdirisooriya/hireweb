@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 헤어스타일 스튜디오 | Virtual Try-On</title>
+    <meta name="description" content="AI 기반 헤어스타일 가상 체험 서비스. 셀카를 업로드하고 다양한 헤어스타일을 즉시 체험하세요.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="bg-wrap">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div id="app-container">
+
+    <!-- Nav -->
+    <nav class="top-nav">
+        <div class="logo">
+            <div class="logo-icon">✨</div>
+            <div class="logo-text">
+                <span class="logo-main">AI 헤어스타일 스튜디오</span>
+                <span class="logo-sub">Virtual Hairstyle Try-On</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="lang-pill">
+                <button id="lang-ko" class="active">KO</button>
+                <button id="lang-en">EN</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+        <div class="step-item active" data-step="1">
+            <div class="step-circle">1</div>
+            <span class="step-label" data-key="stepLabel1">사진 업로드</span>
+        </div>
+        <div class="step-connector" id="conn-1-2"></div>
+        <div class="step-item" data-step="2">
+            <div class="step-circle">2</div>
+            <span class="step-label" data-key="stepLabel2">스타일 선택</span>
+        </div>
+        <div class="step-connector" id="conn-2-3"></div>
+        <div class="step-item" data-step="3">
+            <div class="step-circle">3</div>
+            <span class="step-label" data-key="stepLabel3">맞춤 설정</span>
+        </div>
+    </div>
+
+    <!-- ── STEP 1 ── -->
+    <section id="step-upload" class="app-step active">
+        <div class="step-head">
+            <h2 data-key="uploadTitle">사진을 업로드하세요</h2>
+            <p data-key="uploadDesc">선명한 정면 사진일수록 더욱 정확한 결과가 나옵니다</p>
+        </div>
+
+        <div class="upload-gateway">
+
+            <div class="upload-method-row">
+                <div class="method-card" id="open-camera-btn">
+                    <div class="icon-wrap">📷</div>
+                    <strong data-key="takeSelfie">셀카 찍기</strong>
+                    <span data-key="takeSelfieHint">카메라로 바로 촬영</span>
+                </div>
+                <label class="method-card cyan" for="photo-upload">
+                    <div class="icon-wrap">📤</div>
+                    <strong data-key="uploadFile">파일 업로드</strong>
+                    <span data-key="uploadFileHint">JPG · PNG</span>
+                </label>
+                <input type="file" id="photo-upload" accept="image/jpeg, image/png" hidden>
+            </div>
+
+            <!-- Webcam -->
+            <div id="camera-container" style="display:none;">
+                <video id="webcam-video" autoplay playsinline></video>
+                <div class="camera-controls">
+                    <button id="capture-btn" class="btn btn-primary">
+                        <i class="fas fa-camera"></i>
+                        <span data-key="capture">촬영</span>
+                    </button>
+                    <button id="close-camera-btn" class="btn btn-ghost">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <canvas id="snapshot-canvas" style="display:none;"></canvas>
+            </div>
+
+            <!-- Preview -->
+            <div id="upload-zone" style="display:none;">
+                <img id="user-image-preview" src="" alt="미리보기">
+                <label class="p-overlay" for="photo-upload">
+                    <i class="fas fa-sync-alt"></i>
+                    <span data-key="changePhoto">사진 변경</span>
+                </label>
+            </div>
+
+            <!-- Tips -->
+            <div class="tips-box">
+                <h4><i class="fas fa-lightbulb"></i> <span data-key="tipsTitle">최상의 결과를 위한 팁</span></h4>
+                <ul class="tip-grid">
+                    <li data-key="tip1">✅ 정면 바라보기</li>
+                    <li data-key="tip2">✅ 밝은 조명</li>
+                    <li data-key="tip3">✅ 선글라스 착용 금지</li>
+                    <li data-key="tip4">✅ 단색 배경 권장</li>
+                </ul>
+            </div>
+
+            <div class="upload-status" id="upload-status"></div>
+
+            <div class="step-actions">
+                <button id="next-to-styles" class="btn btn-primary" disabled>
+                    <span data-key="nextBtn">다음 단계</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── STEP 2 ── -->
+    <section id="step-select-style" class="app-step">
+        <div class="step-head">
+            <h2 data-key="selectStyleTitle">헤어스타일을 선택하세요</h2>
+            <p data-key="selectStyleDesc">원하는 스타일을 선택하면 바로 적용됩니다</p>
+        </div>
+
+
+        <div class="style-grid" id="style-thumbnails"></div>
+
+        <div class="step-actions">
+            <button id="prev-to-upload" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i>
+                <span data-key="prevBtn">이전</span>
+            </button>
+            <button id="next-to-customize" class="btn btn-primary" disabled>
+                <span data-key="customizeBtn">맞춤 설정</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- ── STEP 3 ── -->
+    <section id="step-customize" class="app-step">
+        <div class="step-head">
+            <h2 data-key="customizeTitle">스타일을 맞춤 설정하세요</h2>
+        </div>
+
+        <div class="customize-grid">
+
+            <!-- Result Panel -->
+            <div class="result-card">
+                <img id="generated-image-display" src="" alt="생성된 헤어스타일">
+                <div id="customize-placeholder" class="placeholder-msg">
+                    <div class="big-icon">✨</div>
+                    <p data-key="customizePlaceholder">슬라이더를 조정하고 생성 버튼을 클릭하세요!</p>
+                </div>
+                <div id="loading-spinner">
+                    <div class="spin-ring"></div>
+                    <span id="loading-text" data-key="generating">마법을 부리는 중...</span>
+                    <div class="prog-wrap">
+                        <div id="progress-bar"></div>
+                    </div>
+                </div>
+                <div id="result-actions">
+                    <a id="download-btn" class="btn btn-ghost btn-sm" download="hairstyle.jpg">
+                        <i class="fas fa-download"></i>
+                        <span data-key="downloadBtn">다운로드</span>
+                    </a>
+                    <button id="regenerate-btn" class="btn btn-ghost btn-sm">
+                        <i class="fas fa-redo"></i>
+                        <span data-key="regenBtn">다시 생성</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="controls-panel">
+                <div class="panel-title">
+                    <i class="fas fa-sliders-h"></i>
+                    <span data-key="controls">컨트롤</span>
+                </div>
+
+                <!-- Accuracy -->
+                <div class="accuracy-card">
+                    <div class="ctrl-label-row">
+                        <label data-key="faceAccuracy">얼굴 유사도 강도</label>
+                        <span id="accuracy-value" class="pill-badge purple">높게</span>
+                    </div>
+                    <input type="range" id="accuracy-slider" min="0" max="2" step="1" value="2">
+                    <div class="tick-row">
+                        <span data-key="low">낮게</span>
+                        <span data-key="mid">중간</span>
+                        <span data-key="high">높게</span>
+                    </div>
+                    <p class="accuracy-hint" data-key="accuracyHint">높게 = 얼굴 더 보존 · 낮게 = 더 창의적인 결과</p>
+                </div>
+
+                <!-- Length -->
+                <div class="ctrl-group">
+                    <div class="ctrl-label-row">
+                        <label for="length-slider" data-key="hairLength">머리 길이</label>
+                        <span id="length-value" class="pill-badge">중간</span>
+                    </div>
+                    <input type="range" id="length-slider" min="0" max="4" step="1" value="2">
+                    <div class="tick-row">
+                        <span data-key="veryShort">아주 짧게</span>
+                        <span data-key="veryLong">아주 길게</span>
+                    </div>
+                </div>
+
+                <!-- Volume -->
+                <div class="ctrl-group">
+                    <div class="ctrl-label-row">
+                        <label for="volume-slider" data-key="hairVolume">머리 볼륨</label>
+                        <span id="volume-value" class="pill-badge">보통</span>
+                    </div>
+                    <input type="range" id="volume-slider" min="0" max="2" step="1" value="1">
+                    <div class="tick-row">
+                        <span data-key="flat">납작하게</span>
+                        <span data-key="voluminous">풍성하게</span>
+                    </div>
+                </div>
+
+                <!-- Color -->
+                <div class="ctrl-group">
+                    <div class="ctrl-label-row">
+                        <label data-key="hairColor">머리 색상</label>
+                    </div>
+                    <div id="color-palette" class="color-row"></div>
+                    <div class="color-extra">
+                        <label for="custom-color-picker" data-key="customColor">커스텀 색상:</label>
+                        <input type="color" id="custom-color-picker" value="#8a2be2">
+                    </div>
+                </div>
+
+                <!-- Generate -->
+                <button id="generate-btn" class="gen-btn">
+                    <i class="fas fa-magic"></i>
+                    <span data-key="generateBtn">헤어스타일 생성</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="step-actions">
+            <button id="prev-to-styles" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i>
+                <span data-key="prevBtn">이전</span>
+            </button>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2024 <span>AI 헤어스타일 스튜디오</span> · Powered by Leonardo.ai</p>
+    </footer>
+</div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
